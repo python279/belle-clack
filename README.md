@@ -154,7 +154,7 @@ macOS 需要「屏幕录制」权限才能采集系统声音（仅用于声音�
 
 ## 安装
 
-在 [Releases](https://github.com/python279/clack-clack/releases) 下载对应平台的安装包：
+在 [Releases](https://github.com/python279/belle-clack/releases) 下载对应平台的安装包：
 
 | 平台 | 文件 |
 | --- | --- |

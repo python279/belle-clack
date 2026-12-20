@@ -50,7 +50,7 @@
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDQzNzAyNEM1NDg5N0U1RkMKUldUODVaZEl4U1J3UXg5V2tzQ200aHl3akZYSy8zQXpMRVFLckN2ZE9wNzVPbXJKa211eFBlOUMK",
       "endpoints": [
-        "https://github.com/python279/clack-clack/releases/latest/download/latest.json"
+        "https://github.com/python279/belle-clack/releases/latest/download/latest.json"
       ]
     }
   }
