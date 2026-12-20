@@ -234,3 +234,7 @@ npm run tauri build    # 打包
 <p align="center">
   <img src="public/donate-qr.jpg" alt="微信赞赏码" width="260" />
 </p>
+
+## 许可证
+
+本项目基于 [MIT 许可证](LICENSE) 开源。角色形象、音效和代码均为原创或程序合成。

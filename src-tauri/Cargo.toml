@@ -3,6 +3,7 @@ name = "belle-clack"
 version = "0.2.7"
 description = "键鼠同步桌宠"
 authors = ["lhq"]
+license = "MIT"
 edition = "2024"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
