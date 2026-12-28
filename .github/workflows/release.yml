@@ -2,8 +2,25 @@
 # 并上传到 GitHub Release，同时生成 latest.json 供应用内「检查更新」使用。
 #
 # 需要在仓库 Settings → Secrets and variables → Actions 中配置：
+#
+# 应用内更新签名（原有）：
 #   TAURI_SIGNING_PRIVATE_KEY           ~/.tauri/belle-clack.key 的完整内容
 #   TAURI_SIGNING_PRIVATE_KEY_PASSWORD  私钥密码（生成时为空则不用配置）
+#
+# macOS 代码签名（Developer ID Application）：
+#   APPLE_CERTIFICATE                   openssl base64 -A -in cert.p12 的整段输出
+#   APPLE_CERTIFICATE_PASSWORD          导出 .p12 时设的密码
+#   APPLE_SIGNING_IDENTITY              例如 Developer ID Application: haiqiang li (J8YZQHP844)
+#
+# macOS 公证（二选一）：
+#   方式 A — App Store Connect API Key（推荐）：
+#     APPLE_API_KEY                     Key ID
+#     APPLE_API_ISSUER                  Issuer ID
+#     APPLE_API_KEY_CONTENT             .p8 私钥文件的完整文本
+#   方式 B — Apple ID：
+#     APPLE_ID                          Apple ID 邮箱
+#     APPLE_PASSWORD                    App 专用密码
+#     APPLE_TEAM_ID                     10 位 Team ID，例如 J8YZQHP844
 #
 # 发版步骤：先更新 package.json、src-tauri/Cargo.toml、src-tauri/tauri.conf.json 中的版本号，
 # 再执行 git tag vX.Y.Z && git push origin vX.Y.Z。
@@ -57,12 +74,37 @@ jobs:
       - name: 安装前端依赖
         run: npm ci
 
+      - name: 准备 Apple 公证 API Key
+        if: runner.os == 'macOS'
+        env:
+          APPLE_API_KEY_CONTENT: ${{ secrets.APPLE_API_KEY_CONTENT }}
+        run: |
+          # Secret 不能写在 if 条件里；未配置时跳过，改用 APPLE_ID 方式公证
+          if [ -z "$APPLE_API_KEY_CONTENT" ]; then
+            echo "未配置 APPLE_API_KEY_CONTENT，跳过 API Key 文件写入"
+            exit 0
+          fi
+          printf '%s\n' "$APPLE_API_KEY_CONTENT" > "$RUNNER_TEMP/AuthKey.p8"
+          echo "APPLE_API_KEY_PATH=$RUNNER_TEMP/AuthKey.p8" >> "$GITHUB_ENV"
+
       - name: 构建并发布
         uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          # macOS 代码签名
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          # 公证：方式 A（API Key）
+          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          APPLE_API_KEY_PATH: ${{ env.APPLE_API_KEY_PATH }}
+          # 公证：方式 B（Apple ID，未配 API Key 时使用）
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         with:
           tagName: ${{ github.ref_name }}
           releaseName: "Belle Clack ${{ github.ref_name }}"
