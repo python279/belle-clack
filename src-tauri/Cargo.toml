@@ -1,6 +1,6 @@
 [package]
 name = "belle-clack"
-version = "0.2.8"
+version = "0.2.9"
 description = "键鼠同步桌宠"
 authors = ["lhq"]
 license = "MIT"

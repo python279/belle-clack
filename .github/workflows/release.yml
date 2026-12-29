@@ -116,3 +116,23 @@ jobs:
           prerelease: false
           includeUpdaterJson: true
           args: ${{ matrix.args }}
+
+      # Tauri 只公证 .app，dmg 只签名。这里补上 dmg 的公证，并覆盖 Release 里的同名文件。
+      # 应用内更新用的是 .app.tar.gz，替换 dmg 不影响 latest.json 里的签名。
+      - name: 公证 dmg 并替换 Release 里的文件
+        if: runner.os == 'macOS'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+        run: |
+          dir="src-tauri/target/${{ matrix.target }}/release/bundle/dmg"
+          dmg=$(ls "$dir"/*.dmg)
+          # Release 上的文件名把空格换成了点，这里保持一致才能覆盖
+          out="$dir/$(basename "$dmg" | tr ' ' '.')"
+          [ "$dmg" = "$out" ] || cp "$dmg" "$out"
+          xcrun notarytool submit "$out" --key "$APPLE_API_KEY_PATH" --key-id "$APPLE_API_KEY" --issuer "$APPLE_API_ISSUER" --wait
+          xcrun stapler staple "$out"
+          # 公证没通过时在这里失败，不上传
+          spctl -a -vv -t open --context context:primary-signature "$out"
+          gh release upload "$GITHUB_REF_NAME" "$out" --clobber
