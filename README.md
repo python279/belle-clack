@@ -164,10 +164,10 @@ macOS 需要「屏幕录制」权限才能采集系统声音（仅用于声音�
 
 ### 首次打开
 
-当前安装包没有做 Apple 公证和 Windows 代码签名，首次打开可能被系统拦截：
+- **macOS**：从 v0.2.9 起，安装包用 Developer ID 证书签名并通过了 Apple 公证。打开 dmg，把 Belle Clack 拖进「应用程序」即可运行，系统只会做一次常规的“从互联网下载”确认。
+- **Windows**：安装包还没有代码签名，在 SmartScreen 提示窗口中点击「更多信息 → 仍要运行」。
 
-- **macOS**：打开「系统设置 → 隐私与安全性」，在页面下方找到 Belle Clack，点击「仍要打开」。
-- **Windows**：在 SmartScreen 提示窗口中点击「更多信息 → 仍要运行」。
+从 v0.2.7 或更早版本升级的 Mac 用户：应用的签名身份变了，原来的授权可能失效。如果桌宠不跟着键盘动，请到「系统设置 → 隐私与安全性 → 输入监控」删掉旧的 Belle Clack 条目再重新添加；用过 Party Time 的话，「屏幕录制」权限同样处理。
 
 ### 让桌宠跟着你动（macOS）
 
@@ -225,7 +225,15 @@ npm run tauri build    # 打包
 2. 提交后执行 `git tag vX.Y.Z && git push origin vX.Y.Z`。
 3. GitHub Actions 会构建 macOS（Apple 芯片、Intel）和 Windows 安装包，上传到 Release，并生成供应用内更新使用的 `latest.json`。
 
-需要在仓库的 Actions Secrets 中配置 `TAURI_SIGNING_PRIVATE_KEY`（更新包签名私钥）。对应的公钥已写入 `tauri.conf.json`。
+需要在仓库的 Actions Secrets 中配置：
+
+| Secret | 用途 |
+| --- | --- |
+| `TAURI_SIGNING_PRIVATE_KEY`、`TAURI_SIGNING_PRIVATE_KEY_PASSWORD` | 应用内更新包签名（对应的公钥已写入 `tauri.conf.json`；私钥没有密码时后者不用配） |
+| `APPLE_CERTIFICATE`、`APPLE_CERTIFICATE_PASSWORD`、`APPLE_SIGNING_IDENTITY` | macOS 签名用的 Developer ID Application 证书（`.p12` 的 base64、导出密码、证书名称） |
+| `APPLE_API_KEY`、`APPLE_API_ISSUER`、`APPLE_API_KEY_CONTENT` | macOS 公证用的 App Store Connect API Key（Key ID、Issuer ID、`.p8` 文件全文） |
+
+macOS 任务缺少签名或公证凭据时会直接失败。应用和 dmg 都会公证，具体步骤见 [`.github/workflows/release.yml`](.github/workflows/release.yml)。
 
 ## 支持作者
 
